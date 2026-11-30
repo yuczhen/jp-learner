@@ -56,6 +56,14 @@ def encrypt(src_dir, pw):
     cmp_path = Path(src_dir) / "compare.json"           # similar-grammar comparison tables
     if cmp_path.exists():
         data["compare"] = json.loads(cmp_path.read_text(encoding="utf8"))
+        # empty 意思 cells: sigure's own description of that pattern (data/compare_mean.json, copied from the article)
+        cm_ = Path(src_dir) / "compare_mean.json"
+        if cm_.exists():
+            CM = json.loads(cm_.read_text(encoding="utf8"))
+            for f_ in data["compare"]:
+                for r_ in f_["rows"]:
+                    if not r_.get("mean") and CM.get(r_["pat"]):
+                        r_["mean"] = CM[r_["pat"]]
     vx_path = Path(src_dir) / "vocab_extra.json"          # hand-picked extra words (curated batches)
     if vx_path.exists():
         have = {e["id"] for e in data["vocab"]}
